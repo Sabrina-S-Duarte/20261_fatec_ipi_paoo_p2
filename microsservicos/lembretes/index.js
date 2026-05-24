@@ -1,25 +1,13 @@
 const axios = require('axios')
 const express = require('express')
 const app = express()
-app.use(express.json()) //função middleware
+app.use(express.json())
 const lembretes = {}
 let id = 0
 app.get('/lembretes', (req, res) => {
   res.json(lembretes)
 })
 
-/*
-{
-  1: {
-    id: 1,
-    texto: 'fazer café'
-  },
-  2: {
-    id: 2,
-    texto: 'natação'
-  }
-}
-*/
 app.post('/lembretes', async (req, res) => {
   id++
   const texto = req.body.texto
@@ -31,9 +19,6 @@ app.post('/lembretes', async (req, res) => {
   res.json(lembretes[id])
 })
 
-//fazer um endpoint para receber eventos
-//ele apenas exibe num console.log o evento recebido
-//e termina
 app.post('/eventos', async (req, res) => {
   try{
     const evento = req.body
