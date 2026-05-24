@@ -11,6 +11,7 @@ const servicos = {
   monitoramento: 'http://localhost:8000/status'
 }
 
+
 app.post('/eventos', (req, res) => {
   const evento = req.body
   console.log("Monitoramento recebeu evento:", evento.tipo)
