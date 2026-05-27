@@ -27,11 +27,11 @@ const funcoes = {
 }
 
 app.get('/status', (req, res) => {
-  lembretes = 'Fora do Ar ou Inativo'
-  observacoes = 'Fora do Ar ou Inativo'
-  consulta = 'Fora do Ar ou Inativo'
-  classificacao = 'Fora do Ar ou Inativo'
-  moderacao = 'Fora do Ar ou Inativo'
+  lembretes = 'Fora do Ar ou Inativo.'
+  observacoes = 'Fora do Ar ou Inativo.'
+  consulta = 'Fora do Ar ou Inativo.'
+  classificacao = 'Fora do Ar ou Inativo.'
+  moderacao = 'Fora do Ar ou Inativo.'
   axios.post('http://localhost:10000/eventos', {
     tipo: 'VerificarStatus',
     dados: {}
