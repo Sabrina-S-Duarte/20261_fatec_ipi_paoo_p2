@@ -3,63 +3,52 @@ const axios = require('axios')
 const app = express()
 app.use(express.json())
 
-const servicos = {
-  lembretes: 'http://localhost:4000/lembretes',
-  observacoes: 'http://localhost:5000/eventos',
-  consulta: 'http://localhost:6000/lembretes',
-  classificacao: 'http://localhost:7000/eventos',
-  monitoramento: 'http://localhost:8000/status'
+let lembretes = 'Desconhecido'
+let observacoes = 'Desconhecido'
+let consulta = 'Desconhecido'
+let classificacao = 'Desconhecido'
+let moderacao = 'Desconhecido'
+
+const funcoes = {
+  StatusResposta: (dados) => {
+    if (dados.servico === 'lembretes') lembretes = 'Operando Corretamente'
+    if (dados.servico === 'observacoes') observacoes = 'Operando Corretamente'
+    if (dados.servico === 'consulta') consulta = 'Operando Corretamente'
+    if (dados.servico === 'classificacao') classificacao = 'Operando Corretamente'
+    if (dados.servico === 'moderacao') moderacao = 'Operando Corretamente'
+    console.log(`Status recebido: ${dados.servico}`)
+  },
+  VerificarStatus: (dados) => {
+    axios.post('http://localhost:10000/eventos', {
+      tipo: 'StatusResposta',
+      dados: { servico: 'monitoramento' }
+    }).catch((e) => {})
+  }
 }
 
-
-app.post('/eventos', (req, res) => {
-  const evento = req.body
-  console.log("Monitoramento recebeu evento:", evento.tipo)
-  res.send({ msg: "ok" })
+app.get('/status', (req, res) => {
+  lembretes = 'Fora do Ar ou Inativo'
+  observacoes = 'Fora do Ar ou Inativo'
+  consulta = 'Fora do Ar ou Inativo'
+  classificacao = 'Fora do Ar ou Inativo'
+  moderacao = 'Fora do Ar ou Inativo'
+  axios.post('http://localhost:10000/eventos', {
+    tipo: 'VerificarStatus',
+    dados: {}
+  })
+  setTimeout(() => {
+    res.json({ lembretes, observacoes, consulta, classificacao, moderacao, monitoramento: 'Operando Corretamente' })
+  }, 2000)
 })
 
-app.get('/status', async (req, res) => {
-  const respostaGeral = {}
-
+app.post('/eventos', async (req, res) => {
   try {
-    await axios.get(servicos.lembretes)
-    respostaGeral.lembretes = "Operando Corretamente"
-  } catch (e) {
-    respostaGeral.lembretes = "Fora do Ar ou Inativo"
+    const evento = req.body
+    console.log(evento)
+    funcoes[evento.tipo](evento.dados)
   }
-  
-  try {
-    await axios.post(servicos.observacoes, {})
-    respostaGeral.observacoes = "Operando Corretamente"
-  } catch (e) {
-    if (e.response) {
-      respostaGeral.observacoes = "Operando Corretamente"
-    } else {
-      respostaGeral.observacoes = "Fora do Ar ou Inativo"
-    }
-  }
-
-  try {
-    await axios.get(servicos.consulta)
-    respostaGeral.consulta = "Operando Corretamente"
-  } catch (e) {
-    respostaGeral.consulta = "Fora do Ar ou Inativo"
-  }
-
-  try {
-    await axios.post(servicos.classificacao, {})
-    respostaGeral.classificacao = "Operando Corretamente"
-  } catch (e) {
-    if (e.response) {
-      respostaGeral.classificacao = "Operando Corretamente"
-    } else {
-      respostaGeral.classificacao = "Fora do Ar ou Inativo"
-    }
-  }
-
-  respostaGeral.monitoramento = "Operando Corretamente"
-
-  res.json(respostaGeral)
+  catch (e) {}
+  res.end()
 })
 
 const porta = 8000
